@@ -1,3 +1,6 @@
+Trải nghiệm AI ngay trong các ứng dụng bạn yêu thích … Dùng Gemini để tạo bản nháp và tinh chỉnh nội dung, đồng thời sử dụng Gemini Pro để khai thác AI thế hệ mới của Google
+1
+100%
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -8,28 +11,28 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --cream:#FFF8EE;
-    --cream-deep:#FCEFDA;
-    --orange:#F6B26B;
-    --orange-deep:#E89A47;
-    --brown:#B86A34;
-    --brown-dark:#8A4E22;
+    --cream:#F1FAFF;
+    --cream-deep:#DFF2FC;
+    --orange:#5FB8E8;
+    --orange-deep:#3E9BD0;
+    --brown:#2E6A8C;
+    --brown-dark:#1F4A63;
     --white:#FFFFFF;
-    --green:#8FCB9B;
-    --green-deep:#6FB47F;
-    --blue:#9AD0E0;
-    --yellow:#FBE29A;
+    --green:#4A8A0F;
+    --green-deep:#376A0A;
+    --blue:#B0E1F9;
+    --yellow:#EAF4D6;
     --red-soft:#F0937E;
-    --ink:#5C3A20;
-    --shadow: 0 10px 26px rgba(184,106,52,0.16);
-    --shadow-lg: 0 24px 60px rgba(184,106,52,0.28);
+    --ink:#294B5E;
+    --shadow: 0 10px 26px rgba(95,184,232,0.18);
+    --shadow-lg: 0 24px 60px rgba(95,184,232,0.30);
   }
 
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
     font-family:'Nunito', sans-serif;
-    background:var(--cream);
+    background:linear-gradient(180deg, #CDEBFB 0%, #DFF3E4 55%, #CDEAB0 100%);
     color:var(--ink);
     min-height:100vh;
     overflow-x:hidden;
@@ -62,7 +65,7 @@
     height:88px;
     background:var(--white);
     border-radius:0 0 28px 28px;
-    box-shadow:0 6px 20px rgba(184,106,52,0.10);
+    box-shadow:0 6px 20px rgba(95,184,232,0.10);
     display:flex;
     align-items:center;
     justify-content:center;
@@ -228,7 +231,7 @@
     font-size:0.8rem;
     padding:6px 12px;
     border-radius:999px;
-    box-shadow:0 4px 10px rgba(111,180,127,0.5);
+    box-shadow:0 4px 10px rgba(92,158,22,0.5);
     display:none;
     align-items:center;
     gap:4px;
@@ -239,7 +242,7 @@
     line-height:1;
     margin-bottom:10px;
     display:block;
-    filter:drop-shadow(0 6px 10px rgba(184,106,52,0.18));
+    filter:drop-shadow(0 6px 10px rgba(95,184,232,0.18));
     transition:transform .3s ease;
   }
   .card:hover .art{ transform:scale(1.08) rotate(-3deg); }
@@ -254,22 +257,22 @@
     font-weight:700;
     font-size:0.95rem;
     border:none;
-    background:var(--orange);
+    background:var(--green);
     color:#fff;
     padding:11px 22px;
     border-radius:999px;
     cursor:pointer;
-    box-shadow:0 6px 14px rgba(232,154,71,0.45);
+    box-shadow:0 6px 14px rgba(92,158,22,0.45);
     transition:all .2s ease;
     display:inline-flex;
     align-items:center;
     gap:6px;
   }
-  .card button.explore:hover{ background:var(--orange-deep); transform:scale(1.04); }
+  .card button.explore:hover{ background:var(--green-deep); transform:scale(1.04); }
   .card button.explore:active{ transform:scale(0.96); }
   .card.done button.explore{
     background:var(--green);
-    box-shadow:0 6px 14px rgba(111,180,127,0.4);
+    box-shadow:0 6px 14px rgba(92,158,22,0.4);
   }
   .card.done button.explore:hover{ background:var(--green-deep); }
 
@@ -423,7 +426,7 @@
     padding:14px 34px;
     border-radius:999px;
     cursor:pointer;
-    box-shadow:0 8px 18px rgba(111,180,127,0.45);
+    box-shadow:0 8px 18px rgba(92,158,22,0.45);
     display:none;
     transition:all .2s ease;
   }
@@ -469,7 +472,7 @@
     padding:14px 34px;
     border-radius:999px;
     cursor:pointer;
-    box-shadow:0 8px 18px rgba(232,154,71,0.45);
+    box-shadow:0 8px 18px rgba(62,155,208,0.45);
     margin-top:10px;
     transition:all .2s ease;
   }
@@ -583,9 +586,77 @@ const ANIMALS = [
 
 let completed = {};
 
+/* ---------- Âm thanh ---------- */
+let audioCtx = null;
+function getAudioCtx(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq, startTime, duration, type='sine', peakGain=0.18){
+  const ctx = getAudioCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, startTime);
+  gain.gain.setValueAtTime(0, startTime);
+  gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(startTime);
+  osc.stop(startTime + duration + 0.02);
+}
+
+function playClick(){
+  try{
+    const ctx = getAudioCtx();
+    const t = ctx.currentTime;
+    playTone(880, t, 0.07, 'triangle', 0.32);
+    playTone(660, t + 0.045, 0.09, 'triangle', 0.22);
+  }catch(e){}
+}
+
+function playCorrect(){
+  try{
+    const ctx = getAudioCtx();
+    const t = ctx.currentTime;
+    playTone(587.33, t, 0.15, 'triangle', 0.4);        // Rê
+    playTone(739.99, t + 0.09, 0.15, 'triangle', 0.4);  // Fa#
+    playTone(880.00, t + 0.18, 0.16, 'triangle', 0.42); // La
+    playTone(1174.66, t + 0.30, 0.34, 'triangle', 0.44);// Rê cao
+  }catch(e){}
+}
+
+function playWrong(){
+  try{
+    const ctx = getAudioCtx();
+    const t = ctx.currentTime;
+    playTone(320, t, 0.20, 'square', 0.28);
+    playTone(180, t + 0.15, 0.30, 'square', 0.30);
+  }catch(e){}
+}
+
+function playCelebrate(){
+  try{
+    const ctx = getAudioCtx();
+    const t = ctx.currentTime;
+    const melody = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5];
+    melody.forEach((f, i) => {
+      playTone(f, t + i*0.11, 0.26, 'triangle', 0.42);
+    });
+    [523.25/2, 659.25/2, 783.99/2].forEach((f,i)=>{
+      playTone(f, t + i*0.11, 0.4, 'sine', 0.2);
+    });
+  }catch(e){}
+}
+
 /* ---------- Background decoration ---------- */
 function initBgDeco(){
-  const icons = ["☁️","⭐","🌿","🍃","🐾","☁️","⭐","🌿"];
+  const icons = ["🍃","🌿","☁️","🍃","🌿","🐾","☁️","🌿"];
   const wrap = document.getElementById('bgDeco');
   for(let i=0;i<16;i++){
     const s = document.createElement('span');
@@ -611,7 +682,7 @@ function renderCards(){
       <h3>${a.name}</h3>
       <button type="button" class="explore">${done ? "🔁 Xem lại" : "🔍 Khám phá"}</button>
     `;
-    card.addEventListener('click', () => openPopup(a));
+    card.addEventListener('click', () => { playClick(); openPopup(a); });
     grid.appendChild(card);
   });
   renderProgress();
@@ -649,11 +720,12 @@ function openPopup(animal){
     <button type="button" class="btn-done" id="btnDone">Đã hiểu 👍</button>
   `;
 
-  popup.querySelector('.popup-close').addEventListener('click', closePopup);
+  popup.querySelector('.popup-close').addEventListener('click', () => { playClick(); closePopup(); });
   popup.querySelectorAll('.answers button').forEach(btn => {
     btn.addEventListener('click', () => handleAnswer(animal, btn.dataset.choice));
   });
   popup.querySelector('#btnDone').addEventListener('click', () => {
+    playClick();
     markCompleted(animal.id);
     closePopup();
     checkAllDone();
@@ -668,6 +740,7 @@ function handleAnswer(animal, choice){
   const answersWrap = document.querySelector('.answers');
 
   if(choice === animal.correct){
+    playCorrect();
     feedback.className = "feedback show correct";
     feedback.innerHTML = `<span class="big">⭐</span>Chính xác!`;
     answersWrap.style.display = "none";
@@ -681,6 +754,7 @@ function handleAnswer(animal, choice){
     `;
     document.getElementById('btnDone').classList.add('show');
   } else {
+    playWrong();
     feedback.className = "feedback show wrong";
     feedback.innerHTML = `<span class="big">❌</span>Chưa đúng rồi! Em hãy thử lại nhé!`;
   }
@@ -715,12 +789,14 @@ function showCelebration(){
     <button type="button" class="btn-replay" id="btnReplay">🔁 Chơi lại</button>
   `;
   popup.querySelector('#btnReplay').addEventListener('click', () => {
+    playClick();
     completed = {};
     renderCards();
     closePopup();
     popup.className = "popup";
   });
   overlay.classList.add('show');
+  playCelebrate();
   launchConfetti();
 }
 
