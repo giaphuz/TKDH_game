@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Con vật này có lợi hay có hại? — Bài 17</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF8EE;
+    --cream-deep:#FCEFDA;
+    --orange:#F6B26B;
+    --orange-deep:#E89A47;
+    --brown:#B86A34;
+    --brown-dark:#8A4E22;
+    --white:#FFFFFF;
+    --green:#8FCB9B;
+    --green-deep:#6FB47F;
+    --blue:#9AD0E0;
+    --yellow:#FBE29A;
+    --red-soft:#F0937E;
+    --ink:#5C3A20;
+    --shadow: 0 10px 26px rgba(184,106,52,0.16);
+    --shadow-lg: 0 24px 60px rgba(184,106,52,0.28);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Nunito', sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  h1,h2,h3, .display{
+    font-family:'Baloo 2', sans-serif;
+  }
+
+  /* ---------- Background decoration ---------- */
+  .bg-deco{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    overflow:hidden;
+  }
+  .bg-deco span{
+    position:absolute;
+    opacity:0.14;
+    filter:saturate(0.9);
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    height:88px;
+    background:var(--white);
+    border-radius:0 0 28px 28px;
+    box-shadow:0 6px 20px rgba(184,106,52,0.10);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0 32px;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:1.15rem;
+    color:var(--brown-dark);
+  }
+  .logo .paw{
+    font-size:2rem;
+  }
+  .logo small{
+    display:block;
+    font-family:'Nunito', sans-serif;
+    font-weight:600;
+    font-size:0.78rem;
+    color:var(--brown);
+    opacity:0.8;
+  }
+  /* ---------- Main ---------- */
+  main{
+    position:relative;
+    z-index:1;
+    max-width:1000px;
+    margin:0 auto;
+    padding:44px 24px 80px;
+  }
+
+  .title-area{
+    text-align:center;
+    margin-bottom:14px;
+  }
+  .title-area h1{
+    font-size:clamp(1.7rem, 4vw, 2.5rem);
+    color:var(--orange-deep);
+    margin:0 0 10px;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+  }
+  .title-area h1 .paw-icon{
+    display:inline-block;
+    animation: wiggle 3.5s ease-in-out infinite;
+  }
+  @keyframes wiggle{
+    0%,100%{ transform:rotate(0deg); }
+    50%{ transform:rotate(-8deg); }
+  }
+  .title-area p{
+    font-size:1.05rem;
+    font-weight:600;
+    color:var(--brown);
+    margin:0;
+  }
+
+  /* ---------- Progress ---------- */
+  .progress-wrap{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    margin:26px auto 40px;
+    background:var(--white);
+    width:fit-content;
+    padding:12px 26px;
+    border-radius:999px;
+    box-shadow:var(--shadow);
+  }
+  .progress-wrap .label{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    color:var(--brown-dark);
+    font-size:0.95rem;
+  }
+  .progress-dots{
+    display:flex;
+    gap:8px;
+  }
+  .progress-dots .dot{
+    width:26px;
+    height:26px;
+    border-radius:8px;
+    background:var(--cream-deep);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:0.9rem;
+    transition:all .35s ease;
+  }
+  .progress-dots .dot.done{
+    background:var(--green);
+    transform:scale(1.05);
+  }
+  .progress-count{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    color:var(--orange-deep);
+    font-size:0.95rem;
+    background:var(--cream-deep);
+    padding:4px 12px;
+    border-radius:999px;
+  }
+
+  /* ---------- Cards grid ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(220px, 1fr));
+    gap:28px;
+    max-width:640px;
+    margin:0 auto;
+  }
+  @media (max-width:620px){
+    .grid{ grid-template-columns:1fr; }
+    header{ padding:0 16px; }
+    nav.tabs button{ padding:8px 14px; font-size:0.85rem; }
+  }
+
+  .card{
+    background:var(--white);
+    border:4px solid var(--cream-deep);
+    border-radius:30px;
+    box-shadow:var(--shadow);
+    padding:22px 18px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+    position:relative;
+    animation: cardIn .5s ease backwards;
+  }
+  .card:nth-child(1){ animation-delay:.05s; }
+  .card:nth-child(2){ animation-delay:.12s; }
+  .card:nth-child(3){ animation-delay:.19s; }
+  .card:nth-child(4){ animation-delay:.26s; }
+  @keyframes cardIn{
+    from{ opacity:0; transform:translateY(18px) scale(.96); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  .card:hover{
+    transform:translateY(-8px);
+    box-shadow:var(--shadow-lg);
+    border-color:var(--orange);
+  }
+  .card.done{
+    border-color:var(--green);
+    background:#F5FBF3;
+  }
+  .card .badge{
+    position:absolute;
+    top:-14px;
+    right:-10px;
+    background:var(--green);
+    color:#fff;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:0.8rem;
+    padding:6px 12px;
+    border-radius:999px;
+    box-shadow:0 4px 10px rgba(111,180,127,0.5);
+    display:none;
+    align-items:center;
+    gap:4px;
+  }
+  .card.done .badge{ display:flex; }
+  .card .art{
+    font-size:4.6rem;
+    line-height:1;
+    margin-bottom:10px;
+    display:block;
+    filter:drop-shadow(0 6px 10px rgba(184,106,52,0.18));
+    transition:transform .3s ease;
+  }
+  .card:hover .art{ transform:scale(1.08) rotate(-3deg); }
+  .card h3{
+    margin:6px 0 14px;
+    color:var(--brown-dark);
+    font-size:1.2rem;
+    font-weight:700;
+  }
+  .card button.explore{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:0.95rem;
+    border:none;
+    background:var(--orange);
+    color:#fff;
+    padding:11px 22px;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow:0 6px 14px rgba(232,154,71,0.45);
+    transition:all .2s ease;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .card button.explore:hover{ background:var(--orange-deep); transform:scale(1.04); }
+  .card button.explore:active{ transform:scale(0.96); }
+  .card.done button.explore{
+    background:var(--green);
+    box-shadow:0 6px 14px rgba(111,180,127,0.4);
+  }
+  .card.done button.explore:hover{ background:var(--green-deep); }
+
+  /* ---------- Overlay & Popup ---------- */
+  .overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(90,58,32,0.45);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:20px;
+    animation: fadeIn .25s ease;
+  }
+  .overlay.show{ display:flex; }
+  @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+
+  .popup{
+    background:var(--white);
+    border-radius:32px;
+    max-width:460px;
+    width:100%;
+    max-height:88vh;
+    overflow-y:auto;
+    padding:30px 28px 28px;
+    text-align:center;
+    box-shadow:var(--shadow-lg);
+    animation: popIn .32s cubic-bezier(.34,1.56,.64,1);
+    position:relative;
+  }
+  @keyframes popIn{
+    from{ opacity:0; transform:scale(.85) translateY(16px); }
+    to{ opacity:1; transform:scale(1) translateY(0); }
+  }
+
+  .popup .art-big{
+    font-size:5.2rem;
+    display:block;
+    margin-bottom:6px;
+    animation: floaty 3s ease-in-out infinite;
+  }
+  @keyframes floaty{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-8px); }
+  }
+  .popup h2{
+    color:var(--brown-dark);
+    font-size:1.5rem;
+    margin:2px 0 14px;
+  }
+  .popup .question{
+    font-size:1.15rem;
+    font-weight:700;
+    color:var(--orange-deep);
+    margin:0 0 22px;
+  }
+
+  .answers{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-bottom:6px;
+  }
+  .answers button{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:1.05rem;
+    padding:14px 26px;
+    border-radius:999px;
+    border:3px solid var(--cream-deep);
+    background:var(--white);
+    color:var(--brown-dark);
+    cursor:pointer;
+    min-width:130px;
+    transition:all .2s ease;
+  }
+  .answers button:hover{
+    border-color:var(--orange);
+    background:var(--cream-deep);
+    transform:translateY(-2px);
+  }
+  .answers button:active{ transform:scale(0.96); }
+
+  .feedback{
+    margin-top:16px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:1.1rem;
+    border-radius:20px;
+    padding:14px 16px;
+    display:none;
+    animation: popIn .25s ease;
+  }
+  .feedback.show{ display:block; }
+  .feedback.correct{
+    background:#EAF7EC;
+    color:var(--green-deep);
+  }
+  .feedback.wrong{
+    background:#FDECE6;
+    color:#C56A4E;
+  }
+  .feedback .big{ font-size:1.6rem; display:block; margin-bottom:2px; }
+
+  .explain-box{
+    display:none;
+    text-align:left;
+    background:var(--yellow);
+    border-radius:22px;
+    padding:20px 20px 18px;
+    margin-top:18px;
+    animation: popIn .3s ease;
+  }
+  .explain-box.show{ display:block; }
+  .explain-box .head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:1.1rem;
+    color:var(--brown-dark);
+    margin-bottom:10px;
+  }
+  .explain-box ul{
+    margin:0;
+    padding-left:22px;
+    font-weight:600;
+    color:var(--ink);
+    line-height:1.65;
+  }
+  .explain-box li{ margin-bottom:4px; }
+  .explain-box li:last-child{
+    list-style:none;
+    margin-left:-22px;
+    margin-top:8px;
+    color:var(--brown-dark);
+    font-weight:700;
+  }
+
+  .btn-done{
+    margin-top:22px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:1.05rem;
+    border:none;
+    background:var(--green);
+    color:#fff;
+    padding:14px 34px;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow:0 8px 18px rgba(111,180,127,0.45);
+    display:none;
+    transition:all .2s ease;
+  }
+  .btn-done.show{ display:inline-block; }
+  .btn-done:hover{ background:var(--green-deep); transform:scale(1.04); }
+
+  .popup-close{
+    position:absolute;
+    top:16px;
+    right:16px;
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    border:none;
+    background:var(--cream-deep);
+    color:var(--brown);
+    font-size:1.1rem;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:all .2s ease;
+  }
+  .popup-close:hover{ background:var(--orange); color:#fff; }
+
+  /* ---------- Celebration popup ---------- */
+  .celebrate .art-big{ font-size:4.5rem; animation:none; }
+  .celebrate h2{ font-size:1.7rem; }
+  .celebrate p{ font-weight:600; color:var(--brown); font-size:1.05rem; margin-bottom:6px;}
+  .medal{
+    font-size:3.2rem;
+    margin:14px 0;
+    display:block;
+    animation: floaty 2.4s ease-in-out infinite;
+  }
+  .btn-replay{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:1.05rem;
+    border:none;
+    background:var(--orange);
+    color:#fff;
+    padding:14px 34px;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow:0 8px 18px rgba(232,154,71,0.45);
+    margin-top:10px;
+    transition:all .2s ease;
+  }
+  .btn-replay:hover{ background:var(--orange-deep); transform:scale(1.04); }
+
+  .confetti{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:110;
+    overflow:hidden;
+  }
+  .confetti span{
+    position:absolute;
+    top:-20px;
+    font-size:1.4rem;
+    animation: fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform:translateY(105vh) rotate(360deg); opacity:0.9; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-deco" id="bgDeco"></div>
+
+<header>
+  <div class="logo">
+    <span class="paw">🐾</span>
+    <span>Bài 17 - Con vật quanh em</span>
+  </div>
+</header>
+
+<main>
+  <div class="title-area">
+    <h1><span class="paw-icon">🐾</span> Con vật này có lợi hay có hại?</h1>
+    <p>Hãy nhấn vào từng con vật và trả lời câu hỏi nhé!</p>
+  </div>
+
+  <div class="progress-wrap">
+    <span class="label">Đã hoàn thành</span>
+    <div class="progress-dots" id="progressDots"></div>
+    <span class="progress-count" id="progressCount">0/4</span>
+  </div>
+
+  <div class="grid" id="cardGrid"></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="popup" id="popup"></div>
+</div>
+
+<div class="confetti" id="confetti"></div>
+
+<script>
+const ANIMALS = [
+  {
+    id: "ruoi",
+    name: "Ruồi",
+    emoji: "🪰",
+    correct: "hai", // hại
+    lines: [
+      "Ruồi là con vật có hại.",
+      "Ruồi thường bay quanh nơi có rác và thức ăn.",
+      "Ruồi có thể mang vi khuẩn làm thức ăn không còn sạch."
+    ],
+    tip: "👉 Vì vậy chúng ta cần đậy kín thức ăn để giữ vệ sinh."
+  },
+  {
+    id: "muoi",
+    name: "Muỗi",
+    emoji: "🦟",
+    correct: "hai",
+    lines: [
+      "Muỗi là con vật có hại.",
+      "Muỗi thường đốt người.",
+      "Muỗi có thể truyền một số bệnh nguy hiểm."
+    ],
+    tip: "👉 Vì vậy chúng ta nên mắc màn khi đi ngủ để bảo vệ bản thân."
+  },
+  {
+    id: "chuot",
+    name: "Chuột",
+    emoji: "🐀",
+    correct: "hai",
+    lines: [
+      "Chuột là con vật có hại.",
+      "Chuột có thể cắn phá đồ dùng và làm hỏng thức ăn.",
+      "Chuột cũng làm mất vệ sinh trong gia đình."
+    ],
+    tip: "👉 Vì vậy khi thấy chuột, chúng ta cần báo người lớn xử lý."
+  },
+  {
+    id: "gian",
+    name: "Gián",
+    emoji: "🪳",
+    correct: "hai",
+    lines: [
+      "Gián là con vật có hại.",
+      "Gián thường sống ở nơi ẩm thấp và không sạch sẽ.",
+      "Gián có thể mang theo nhiều vi khuẩn."
+    ],
+    tip: "👉 Vì vậy chúng ta không nên dùng tay chạm vào gián và cần báo người lớn xử lý."
+  }
+];
+
+let completed = {};
+
+/* ---------- Background decoration ---------- */
+function initBgDeco(){
+  const icons = ["☁️","⭐","🌿","🍃","🐾","☁️","⭐","🌿"];
+  const wrap = document.getElementById('bgDeco');
+  for(let i=0;i<16;i++){
+    const s = document.createElement('span');
+    s.textContent = icons[i % icons.length];
+    s.style.left = Math.random()*100 + "%";
+    s.style.top = Math.random()*100 + "%";
+    s.style.fontSize = (1.2 + Math.random()*2.2) + "rem";
+    wrap.appendChild(s);
+  }
+}
+
+/* ---------- Cards ---------- */
+function renderCards(){
+  const grid = document.getElementById('cardGrid');
+  grid.innerHTML = "";
+  ANIMALS.forEach(a => {
+    const done = !!completed[a.id];
+    const card = document.createElement('div');
+    card.className = "card" + (done ? " done" : "");
+    card.innerHTML = `
+      <div class="badge">✅ Đã xong</div>
+      <span class="art">${a.emoji}</span>
+      <h3>${a.name}</h3>
+      <button type="button" class="explore">${done ? "🔁 Xem lại" : "🔍 Khám phá"}</button>
+    `;
+    card.addEventListener('click', () => openPopup(a));
+    grid.appendChild(card);
+  });
+  renderProgress();
+}
+
+function renderProgress(){
+  const dotsWrap = document.getElementById('progressDots');
+  dotsWrap.innerHTML = "";
+  const doneCount = ANIMALS.filter(a => completed[a.id]).length;
+  ANIMALS.forEach(a => {
+    const d = document.createElement('div');
+    d.className = "dot" + (completed[a.id] ? " done" : "");
+    d.textContent = completed[a.id] ? "🟩" : "⬜";
+    dotsWrap.appendChild(d);
+  });
+  document.getElementById('progressCount').textContent = `${doneCount}/4`;
+}
+
+/* ---------- Popup ---------- */
+function openPopup(animal){
+  const overlay = document.getElementById('overlay');
+  const popup = document.getElementById('popup');
+
+  popup.innerHTML = `
+    <button type="button" class="popup-close" aria-label="Đóng">✕</button>
+    <span class="art-big">${animal.emoji}</span>
+    <h2>${animal.name}</h2>
+    <p class="question">Con vật này có lợi hay có hại?</p>
+    <div class="answers">
+      <button type="button" data-choice="loi">💚 Có lợi</button>
+      <button type="button" data-choice="hai">🧡 Có hại</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="explain-box" id="explainBox"></div>
+    <button type="button" class="btn-done" id="btnDone">Đã hiểu 👍</button>
+  `;
+
+  popup.querySelector('.popup-close').addEventListener('click', closePopup);
+  popup.querySelectorAll('.answers button').forEach(btn => {
+    btn.addEventListener('click', () => handleAnswer(animal, btn.dataset.choice));
+  });
+  popup.querySelector('#btnDone').addEventListener('click', () => {
+    markCompleted(animal.id);
+    closePopup();
+    checkAllDone();
+  });
+
+  overlay.classList.add('show');
+}
+
+function handleAnswer(animal, choice){
+  const feedback = document.getElementById('feedback');
+  const explainBox = document.getElementById('explainBox');
+  const answersWrap = document.querySelector('.answers');
+
+  if(choice === animal.correct){
+    feedback.className = "feedback show correct";
+    feedback.innerHTML = `<span class="big">⭐</span>Chính xác!`;
+    answersWrap.style.display = "none";
+
+    explainBox.className = "explain-box show";
+    explainBox.innerHTML = `
+      <div class="head">💡 Vì sao vậy?</div>
+      <ul>
+        ${animal.lines.map(l => `<li>${l}</li>`).join("")}
+      </ul>
+    `;
+    document.getElementById('btnDone').classList.add('show');
+  } else {
+    feedback.className = "feedback show wrong";
+    feedback.innerHTML = `<span class="big">❌</span>Chưa đúng rồi! Em hãy thử lại nhé!`;
+  }
+}
+
+function closePopup(){
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function markCompleted(id){
+  completed[id] = true;
+  renderCards();
+}
+
+function checkAllDone(){
+  const allDone = ANIMALS.every(a => completed[a.id]);
+  if(allDone){
+    setTimeout(showCelebration, 300);
+  }
+}
+
+/* ---------- Celebration ---------- */
+function showCelebration(){
+  const overlay = document.getElementById('overlay');
+  const popup = document.getElementById('popup');
+  popup.className = "popup celebrate";
+  popup.innerHTML = `
+    <span class="art-big">🎉</span>
+    <h2>Chúc mừng!</h2>
+    <p>Em đã nhận biết được các con vật gây hại.</p>
+    <span class="medal">🏅</span>
+    <button type="button" class="btn-replay" id="btnReplay">🔁 Chơi lại</button>
+  `;
+  popup.querySelector('#btnReplay').addEventListener('click', () => {
+    completed = {};
+    renderCards();
+    closePopup();
+    popup.className = "popup";
+  });
+  overlay.classList.add('show');
+  launchConfetti();
+}
+
+function launchConfetti(){
+  const layer = document.getElementById('confetti');
+  const icons = ["🎉","⭐","🎈","🌟","🐾"];
+  for(let i=0;i<26;i++){
+    const s = document.createElement('span');
+    s.textContent = icons[i % icons.length];
+    s.style.left = Math.random()*100 + "%";
+    s.style.animationDuration = (2.2 + Math.random()*1.6) + "s";
+    s.style.animationDelay = (Math.random()*0.6) + "s";
+    layer.appendChild(s);
+    setTimeout(() => s.remove(), 4200);
+  }
+}
+
+/* ---------- Init ---------- */
+document.getElementById('overlay').addEventListener('click', (e) => {
+  if(e.target.id === 'overlay') closePopup();
+});
+initBgDeco();
+renderCards();
+</script>
+
+</body>
+</html>
